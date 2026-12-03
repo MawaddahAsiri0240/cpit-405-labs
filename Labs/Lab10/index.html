@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- Student ID: 2306042 | Name: Mawaddah Asiri | CPIT-405 Lab 10 -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 10 - PHP and MariaDB</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Lab 10: PHP and MariaDB</h1>
+    <p class="note">GitHub Pages cannot run PHP, so this page shows each PHP file with the output it produced
+    when run on Apache/PHP with MariaDB. Source files: <a href="power.php">power.php</a>,
+    <a href="person.php">person.php</a>, <a href="db_connection.php">db_connection.php</a>.</p>
+
+    <section class="task">
+        <h2>Task 1: Power function</h2>
+        <p>Takes a base and an exponent and returns the result, written both recursively and iteratively.</p>
+        <pre><code>&lt;?php
+// Student ID: 2306042
+// Name: Mawaddah Asiri
+// CPIT-405 Lab 10 - Task 1: power function (recursive and iterative)
+
+// Recursive: base^exp = base * base^(exp - 1), stops when exp is 0
+function power_recursive($base, $exp) {
+    if ($exp == 0) {
+        return 1;
+    }
+    if ($exp &lt; 0) {
+        return 1 / power_recursive($base, -$exp);
+    }
+    return $base * power_recursive($base, $exp - 1);
+}
+
+// Iterative: multiply base by itself exp times using a loop
+function power_iterative($base, $exp) {
+    $result = 1;
+    for ($i = 0; $i &lt; abs($exp); $i++) {
+        $result *= $base;
+    }
+    return $exp &lt; 0 ? 1 / $result : $result;
+}
+
+$tests = [[2, 10], [3, 4], [5, 0], [2, -2]];
+$nl = (PHP_SAPI === &#x27;cli&#x27;) ? &quot;\n&quot; : &quot;&lt;br&gt;\n&quot;;
+
+foreach ($tests as [$base, $exp]) {
+    echo &quot;power_recursive($base, $exp) = &quot; . power_recursive($base, $exp) . $nl;
+    echo &quot;power_iterative($base, $exp) = &quot; . power_iterative($base, $exp) . $nl;
+}
+</code></pre>
+        <h3>Output</h3>
+        <pre class="output">power_recursive(2, 10) = 1024
+power_iterative(2, 10) = 1024
+power_recursive(3, 4) = 81
+power_iterative(3, 4) = 81
+power_recursive(5, 0) = 1
+power_iterative(5, 0) = 1
+power_recursive(2, -2) = 0.25
+power_iterative(2, -2) = 0.25
+</pre>
+    </section>
+
+    <section class="task">
+        <h2>Task 2: Class diagram to code</h2>
+        <div class="diagram">
+            <div class="uml"><div>Person</div><div>- name: String</div><div>+ speak()<br>+ getName(): String</div></div>
+            <span>◁── extends ──</span>
+            <div class="uml"><div>Professor</div><div>- salary: Float</div><div>+ Teach()</div></div>
+        </div>
+        <pre><code>&lt;?php
+// Student ID: 2306042
+// Name: Mawaddah Asiri
+// CPIT-405 Lab 10 - Task 2: translate the class diagram into code
+//
+//   Person                      Professor  ──extends──▷  Person
+//   - name: String              - salary: Float
+//   + speak()                   + Teach()
+//   + getName(): String
+
+class Person {
+    private string $name;   // &quot;-&quot; in the diagram = private
+
+    public function __construct(string $name) {
+        $this-&gt;name = $name;
+    }
+
+    public function speak(): string {
+        return &quot;Hello, my name is {$this-&gt;name}.&quot;;
+    }
+
+    public function getName(): string {
+        return $this-&gt;name;
+    }
+}
+
+// The hollow arrow means inheritance: Professor is a Person
+class Professor extends Person {
+    private float $salary;
+
+    public function __construct(string $name, float $salary) {
+        parent::__construct($name);   // set the inherited name
+        $this-&gt;salary = $salary;
+    }
+
+    public function Teach(): string {
+        // name is private in Person, so we use the public getName()
+        return $this-&gt;getName() . &quot; is teaching CPIT-405.&quot;;
+    }
+}
+
+// Demo
+$nl = (PHP_SAPI === &#x27;cli&#x27;) ? &quot;\n&quot; : &quot;&lt;br&gt;\n&quot;;
+
+$person = new Person(&quot;Sara&quot;);
+echo $person-&gt;speak() . $nl;
+echo &quot;getName(): &quot; . $person-&gt;getName() . $nl;
+
+$prof = new Professor(&quot;Dr. Ahmed&quot;, 15000.50);
+echo $prof-&gt;speak() . $nl;            // inherited from Person
+echo $prof-&gt;Teach() . $nl;
+echo &quot;Is Professor a Person? &quot; . ($prof instanceof Person ? &quot;Yes&quot; : &quot;No&quot;) . $nl;
+</code></pre>
+        <h3>Output</h3>
+        <pre class="output">Hello, my name is Sara.
+getName(): Sara
+Hello, my name is Dr. Ahmed.
+Dr. Ahmed is teaching CPIT-405.
+Is Professor a Person? Yes
+</pre>
+    </section>
+
+    <section class="task">
+        <h2>Task 3: Database connection + SHOW DATABASES</h2>
+        <p>Uses the PDO connection function from the PHP slides, then lists every database name.</p>
+        <pre><code>&lt;?php
+// Student ID: 2306042
+// Name: Mawaddah Asiri
+// CPIT-405 Lab 10 - Task 3: database connection + SHOW DATABASES
+
+// Connection function from the PHP slides (PDO).
+// dbname is optional here because SHOW DATABASES does not need one.
+function db_connection($host, $port, $username, $password, $dbname = null) {
+    $dsn = &quot;mysql:host=$host;port=$port&quot; . ($dbname ? &quot;;dbname=$dbname&quot; : &quot;&quot;);
+    try {
+        $conn = new PDO($dsn, $username, $password);
+        $conn-&gt;setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        return $conn;
+    } catch (PDOException $e) {
+        echo &quot;Connection failed: &quot; . $e-&gt;getMessage();
+        return null;
+    }
+}
+
+// Change these to match your local MariaDB (XAMPP default: root with no password)
+$conn = db_connection(&#x27;127.0.0.1&#x27;, 3306, &#x27;root&#x27;, &#x27;&#x27;);
+
+if ($conn) {
+    $stmt = $conn-&gt;query(&quot;SHOW DATABASES&quot;);
+    $databases = $stmt-&gt;fetchAll(PDO::FETCH_COLUMN);
+
+    if (PHP_SAPI === &#x27;cli&#x27;) {
+        echo &quot;Connected successfully. Databases:\n&quot;;
+        foreach ($databases as $db) {
+            echo &quot; - $db\n&quot;;
+        }
+    } else {
+        echo &quot;&lt;h3&gt;Connected successfully. Databases:&lt;/h3&gt;\n&lt;ul&gt;\n&quot;;
+        foreach ($databases as $db) {
+            echo &quot;  &lt;li&gt;&quot; . htmlspecialchars($db) . &quot;&lt;/li&gt;\n&quot;;
+        }
+        echo &quot;&lt;/ul&gt;\n&quot;;
+    }
+    $conn = null; // close connection
+}
+</code></pre>
+        <h3>Output</h3>
+        <pre class="output">Connected successfully. Databases:
+ - information_schema
+ - mysql
+ - performance_schema
+ - sys
+</pre>
+    </section>
+</div>
+</body>
+</html>
