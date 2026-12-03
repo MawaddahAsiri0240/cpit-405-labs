@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Student ID: 2306042 | Name: Mawaddah Asiri | CPIT-405 Lab 11 -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 11 - Ajax with JSON and PHP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Lab 11: Ajax (JSON + PHP)</h1>
+        <p>Click a button to request <code>data.php</code> with Ajax. The JSON response is printed in the
+           browser console (press <kbd>F12</kbd> → Console) and shown in the table below.</p>
+
+        <div class="buttons">
+            <button id="xhrBtn">Load with XMLHttpRequest</button>
+            <button id="fetchBtn">Load with Fetch (async/await)</button>
+        </div>
+
+        <p id="status" class="status"></p>
+
+        <table id="resultTable" hidden>
+            <thead>
+                <tr><th>Name</th><th>Total</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <details>
+            <summary>View data.php</summary>
+<pre><code>&lt;?php
+$students = [
+    ["name" =&gt; "Mohammad", "total" =&gt; 4],
+    ["name" =&gt; "Fahad",    "total" =&gt; 3.5],
+];
+
+header("Content-Type: application/json; charset=utf-8");
+echo json_encode($students);</code></pre>
+        </details>
+    </div>
+</body>
+</html>
