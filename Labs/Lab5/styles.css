@@ -45,7 +45,7 @@ h1 {
 }
 
 #team-filter {
-    width: 80px;
+    width: auto;
     padding: 3px;
 }
 
